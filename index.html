@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>DWG Converter for ZWCAD 2010</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #eef2f7;
+    color: #222;
+}
+
+.container {
+    width: min(850px, 94%);
+    margin: 40px auto;
+}
+
+h1 {
+    text-align: center;
+    color: #1f2937;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #6b7280;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: white;
+    border-radius: 14px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+}
+
+
+/* DROP AREA */
+
+.drop-zone {
+    border: 3px dashed #9ca3af;
+    border-radius: 14px;
+    padding: 55px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.drop-zone:hover,
+.drop-zone.dragover {
+    border-color: #2563eb;
+    background: #eff6ff;
+}
+
+.drop-icon {
+    font-size: 65px;
+}
+
+.drop-zone h2 {
+    margin: 12px 0 8px;
+}
+
+.drop-zone p {
+    color: #6b7280;
+}
+
+input[type="file"] {
+    display: none;
+}
+
+
+/* FILE */
+
+.file-info {
+    display: none;
+    margin-top: 20px;
+    padding: 15px;
+    background: #f3f4f6;
+    border-radius: 8px;
+}
+
+.file-name {
+    font-weight: bold;
+    word-break: break-all;
+}
+
+.file-size {
+    color: #6b7280;
+    margin-top: 5px;
+}
+
+
+/* SELECT */
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: white;
+    font-size: 16px;
+}
+
+
+/* BUTTON */
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+button:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+}
+
+
+/* STATUS */
+
+.status {
+    display: none;
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 8px;
+    line-height: 1.5;
+}
+
+.status.info {
+    display: block;
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.status.success {
+    display: block;
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status.error {
+    display: block;
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+
+/* PROGRESS */
+
+.progress-container {
+    display: none;
+    margin-top: 20px;
+}
+
+.progress-bar {
+    height: 16px;
+    background: #e5e7eb;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    width: 0%;
+    height: 100%;
+    background: #22c55e;
+    transition: width 0.3s;
+}
+
+
+/* DOWNLOAD */
+
+.download {
+    display: none;
+    margin-top: 20px;
+    text-align: center;
+}
+
+.download a {
+    display: inline-block;
+    padding: 13px 22px;
+    background: #16a34a;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.download a:hover {
+    background: #15803d;
+}
+
+
+/* INFO */
+
+.info {
+    background: #fffbeb;
+    border-left: 5px solid #f59e0b;
+    padding: 18px;
+    line-height: 1.6;
+    border-radius: 5px;
+}
+
+.info strong {
+    color: #92400e;
+}
+
+.footer {
+    text-align: center;
+    color: #6b7280;
+    font-size: 13px;
+    margin-top: 30px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+```
+<h1>📐 DWG Version Converter</h1>
+
+<div class="subtitle">
+    Convert DWG files to an older version for ZWCAD compatibility
+</div>
+
+
+<!-- FILE CARD -->
+
+<div class="card">
+
+    <div
+        id="dropZone"
+        class="drop-zone"
+    >
+
+        <div class="drop-icon">
+            📁
+        </div>
+
+        <h2>
+            Drag & Drop DWG File
+        </h2>
+
+        <p>
+            or click here to select a DWG file
+        </p>
+
+        <input
+            type="file"
+            id="fileInput"
+            accept=".dwg"
+        >
+
+    </div>
+
+
+    <div
+        id="fileInfo"
+        class="file-info"
+    >
+
+        <div>
+            <strong>Selected file:</strong>
+        </div>
+
+        <div
+            id="fileName"
+            class="file-name"
+        ></div>
+
+        <div
+            id="fileSize"
+            class="file-size"
+        ></div>
+
+    </div>
+
+</div>
+
+
+<!-- CONVERSION SETTINGS -->
+
+<div class="card">
+
+    <h2>
+        Conversion Settings
+    </h2>
+
+    <label for="targetVersion">
+        Target DWG Version
+    </label>
+
+    <select id="targetVersion">
+
+        <option value="ACAD2010">
+            AutoCAD 2010 — ZWCAD 2010
+        </option>
+
+        <option value="ACAD2007">
+            AutoCAD 2007
+        </option>
+
+        <option value="ACAD2004">
+            AutoCAD 2004
+        </option>
+
+        <option value="ACAD2000">
+            AutoCAD 2000
+        </option>
+
+    </select>
+
+
+    <button
+        id="convertButton"
+        disabled
+    >
+        🔄 Convert DWG
+    </button>
+
+
+    <!-- STATUS -->
+
+    <div
+        id="status"
+        class="status"
+    ></div>
+
+
+    <!-- PROGRESS -->
+
+    <div
+        id="progressContainer"
+        class="progress-container"
+    >
+
+        <div
+            id="progressText"
+        >
+            Preparing conversion...
+        </div>
+
+        <br>
+
+        <div class="progress-bar">
+
+            <div
+                id="progressFill"
+                class="progress-fill"
+            ></div>
+
+        </div>
+
+    </div>
+
+
+    <!-- DOWNLOAD -->
+
+    <div
+        id="download"
+        class="download"
+    >
+
+        <a
+            id="downloadLink"
+            href="#"
+        >
+            📥 Download Converted DWG
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- INFORMATION -->
+
+<div class="card info">
+
+    <strong>How to use:</strong>
+
+    <ol>
+
+        <li>
+            Drag your DWG file into the box.
+        </li>
+
+        <li>
+            Select the target DWG version.
+        </li>
+
+        <li>
+            For ZWCAD 2010, select
+            <strong>AutoCAD 2010</strong>.
+        </li>
+
+        <li>
+            Click <strong>Convert DWG</strong>.
+        </li>
+
+        <li>
+            Download the converted DWG.
+        </li>
+
+    </ol>
+
+    <strong>
+        Your original DWG is not modified.
+    </strong>
+
+</div>
+
+
+<div class="footer">
+
+    DWG Version Converter
+
+</div>
+```
+
+</div>
+
+<script>
+
+/*
+==========================================================
+CONFIGURATION
+==========================================================
+
+IMPORTANT:
+
+This is the address of the conversion backend.
+
+GitHub Pages cannot directly convert DWG files.
+
+When we create your backend, replace this address with
+your actual server address.
+
+Example:
+
+https://your-dwg-converter.example.com/convert
+
+==========================================================
+*/
+
+const CONVERSION_SERVER =
+    "https://YOUR-BACKEND-URL/convert";
+
+
+/*
+==========================================================
+ELEMENTS
+==========================================================
+*/
+
+const dropZone =
+    document.getElementById(
+        "dropZone"
+    );
+
+const fileInput =
+    document.getElementById(
+        "fileInput"
+    );
+
+const fileInfo =
+    document.getElementById(
+        "fileInfo"
+    );
+
+const fileName =
+    document.getElementById(
+        "fileName"
+    );
+
+const fileSize =
+    document.getElementById(
+        "fileSize"
+    );
+
+const targetVersion =
+    document.getElementById(
+        "targetVersion"
+    );
+
+const convertButton =
+    document.getElementById(
+        "convertButton"
+    );
+
+const status =
+    document.getElementById(
+        "status"
+    );
+
+const progressContainer =
+    document.getElementById(
+        "progressContainer"
+    );
+
+const progressFill =
+    document.getElementById(
+        "progressFill"
+    );
+
+const progressText =
+    document.getElementById(
+        "progressText"
+    );
+
+const download =
+    document.getElementById(
+        "download"
+    );
+
+const downloadLink =
+    document.getElementById(
+        "downloadLink"
+    );
+
+
+let selectedFile = null;
+
+
+/*
+==========================================================
+CLICK FILE SELECTION
+==========================================================
+*/
+
+dropZone.addEventListener(
+    "click",
+    function() {
+
+        fileInput.click();
+
+    }
+);
+
+
+/*
+==========================================================
+FILE SELECTED
+==========================================================
+*/
+
+fileInput.addEventListener(
+    "change",
+    function(event) {
+
+        if (
+            event.target.files.length > 0
+        ) {
+
+            selectFile(
+                event.target.files[0]
+            );
+
+        }
+
+    }
+);
+
+
+/*
+==========================================================
+DRAG OVER
+==========================================================
+*/
+
+dropZone.addEventListener(
+    "dragover",
+    function(event) {
+
+        event.preventDefault();
+
+        dropZone.classList.add(
+            "dragover"
+        );
+
+    }
+);
+
+
+/*
+==========================================================
+DRAG LEAVE
+==========================================================
+*/
+
+dropZone.addEventListener(
+    "dragleave",
+    function() {
+
+        dropZone.classList.remove(
+            "dragover"
+        );
+
+    }
+);
+
+
+/*
+==========================================================
+DROP
+==========================================================
+*/
+
+dropZone.addEventListener(
+    "drop",
+    function(event) {
+
+        event.preventDefault();
+
+        dropZone.classList.remove(
+            "dragover"
+        );
+
+
+        const files =
+            event.dataTransfer.files;
+
+
+        if (
+            files.length === 0
+        ) {
+
+            return;
+
+        }
+
+
+        const file =
+            files[0];
+
+
+        if (
+            !file.name
+                .toLowerCase()
+                .endsWith(".dwg")
+        ) {
+
+            showStatus(
+                "Please select a DWG file.",
+                "error"
+            );
+
+            return;
+
+        }
+
+
+        selectFile(file);
+
+    }
+);
+
+
+/*
+==========================================================
+SELECT FILE
+==========================================================
+*/
+
+function selectFile(file) {
+
+    selectedFile = file;
+
+
+    fileName.textContent =
+        file.name;
+
+
+    fileSize.textContent =
+        formatBytes(
+            file.size
+        );
+
+
+    fileInfo.style.display =
+        "block";
+
+
+    convertButton.disabled =
+        false;
+
+
+    download.style.display =
+        "none";
+
+
+    clearStatus();
+
+}
+
+
+/*
+==========================================================
+CONVERT
+==========================================================
+*/
+
+convertButton.addEventListener(
+    "click",
+    async function() {
+
+        if (
+            !selectedFile
+        ) {
+
+            return;
+
+        }
+
+
+        /*
+        Prevent accidental conversion if the backend
+        has not yet been configured.
+        */
+
+        if (
+            CONVERSION_SERVER.includes(
+                "YOUR-BACKEND-URL"
+            )
+        ) {
+
+            showStatus(
+                "The website is ready, but the DWG conversion server has not been connected yet. The next step is to connect this GitHub page to the conversion backend.",
+                "error"
+            );
+
+            return;
+
+        }
+
+
+        convertButton.disabled =
+            true;
+
+
+        download.style.display =
+            "none";
+
+
+        progressContainer.style.display =
+            "block";
+
+
+        setProgress(
+            10,
+            "Preparing DWG..."
+        );
+
+
+        try {
+
+            const formData =
+                new FormData();
+
+
+            formData.append(
+                "file",
+                selectedFile
+            );
+
+
+            formData.append(
+                "target_version",
+                targetVersion.value
+            );
+
+
+            setProgress(
+                30,
+                "Uploading DWG..."
+            );
+
+
+            const response =
+                await fetch(
+                    CONVERSION_SERVER,
+                    {
+                        method: "POST",
+                        body: formData
+                    }
+                );
+
+
+            setProgress(
+                70,
+                "Receiving converted DWG..."
+            );
+
+
+            if (
+                !response.ok
+            ) {
+
+                const errorText =
+                    await response.text();
+
+
+                throw new Error(
+                    errorText ||
+                    "The conversion server returned an error."
+                );
+
+            }
+
+
+            const blob =
+                await response.blob();
+
+
+            setProgress(
+                100,
+                "Conversion complete!"
+            );
+
+
+            /*
+            Create download name.
+            */
+
+            const originalName =
+                selectedFile.name
+                    .replace(
+                        /\.dwg$/i,
+                        ""
+                    );
+
+
+            const outputName =
+                originalName +
+                "_ZWCAD2010.dwg";
+
+
+            const url =
+                URL.createObjectURL(
+                    blob
+                );
+
+
+            downloadLink.href =
+                url;
+
+
+            downloadLink.download =
+                outputName;
+
+
+            download.style.display =
+                "block";
+
+
+            showStatus(
+                "DWG conversion completed successfully.",
+                "success"
+            );
+
+
+        }
+        catch (error) {
+
+            console.error(error);
+
+
+            setProgress(
+                0,
+                "Conversion failed."
+            );
+
+
+            showStatus(
+                "Conversion failed: " +
+                error.message,
+                "error"
+            );
+
+        }
+        finally {
+
+            convertButton.disabled =
+                false;
+
+        }
+
+    }
+);
+
+
+/*
+==========================================================
+PROGRESS
+==========================================================
+*/
+
+function setProgress(
+    percentage,
+    text
+) {
+
+    progressFill.style.width =
+        percentage + "%";
+
+
+    progressText.textContent =
+        text;
+
+}
+
+
+/*
+==========================================================
+STATUS
+==========================================================
+*/
+
+function showStatus(
+    text,
+    type
+) {
+
+    status.textContent =
+        text;
+
+
+    status.className =
+        "status " + type;
+
+}
+
+
+function clearStatus() {
+
+    status.textContent =
+        "";
+
+    status.className =
+        "status";
+
+}
+
+
+/*
+==========================================================
+FILE SIZE
+==========================================================
+*/
+
+function formatBytes(
+    bytes
+) {
+
+    if (
+        bytes === 0
+    ) {
+
+        return "0 Bytes";
+
+    }
+
+
+    const units = [
+        "Bytes",
+        "KB",
+        "MB",
+        "GB"
+    ];
+
+
+    const index =
+        Math.floor(
+            Math.log(bytes) /
+            Math.log(1024)
+        );
+
+
+    return (
+        parseFloat(
+            (
+                bytes /
+                Math.pow(
+                    1024,
+                    index
+                )
+            ).toFixed(2)
+        ) +
+        " " +
+        units[index]
+    );
+
+}
+
+</script>
+
+</body>
+</html>
